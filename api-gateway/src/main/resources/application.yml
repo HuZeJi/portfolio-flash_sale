@@ -1,0 +1,16 @@
+server:
+  port: ${PORT:8081}
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: hello-route
+              uri: forward:/internal/hello
+              predicates:
+                - Path=/hello
+              filters:
+                - AddResponseHeader=X-Gateway, hellos
+                
