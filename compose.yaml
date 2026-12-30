@@ -1,0 +1,24 @@
+services:
+  identity-service:
+    build: ./identity-service
+    networks: [identity-net]
+  catalog-service:
+    build: ./catalog-service
+    networks: [catalog-net]
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      IDENTITY_SERVICE_URI: http://identity-service:8080
+      CATALOG_SERVICE_URI: http://catalog-service:8080
+    networks: [public, identity-net, catalog-net]
+    depends_on: [identity-service, catalog-service]
+
+networks:
+  public:
+  identity-net:
+    internal: true
+  catalog-net:
+    internal: true

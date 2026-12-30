@@ -1,16 +1,22 @@
 server:
-  port: ${PORT:8081}
+  port: ${PORT:8080}
 
 spring:
   cloud:
     gateway:
       server:
         webflux:
+          default-filters:
+            - AddResponseHeader=X-Gateway, api-gateway
           routes:
-            - id: hello-route
-              uri: forward:/internal/hello
+            - id: identity-route
+              uri: ${IDENTITY_SERVICE_URI:http://localhost:8081}
               predicates:
-                - Path=/hello
+                - Path=/identity/**
               filters:
-                - AddResponseHeader=X-Gateway, hellos
+                - StripPrefix=1
+            - id: catalog-route
+              uri: ${CATALOG_SERVICE_URI:http://localhost:8080}
+              predicates:
+                - Path=/catalog
                 
