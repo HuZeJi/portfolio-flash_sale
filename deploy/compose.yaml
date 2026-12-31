@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    # networks: [identity-db-net, orders-db-net]
+    networks: [identity-db-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U admin -d app"]
+      interval: 5s
+      retries: 10
+  identity-service:
+    build: ./../services/identity-service
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/app?currentSchema=identity
+      DB_USER: identity
+      DB_PASSWORD: identity
+    networks: [identity-net, identity-db-net]
+    depends_on:
+      postgres: { condition: service_healthy }
+  # catalog-service:
+  #   build: ./catalog-service
+  #   networks: [catalog-net]
+  # inventory-service:
+  #   build: ./inventory-service
+  #   networks: [inventory-net]
+  # order-service:
+  #   build: ./order-service
+  #   networks: [order-net]
+  # payment-service:
+  #   build: ./payment-service
+  #   networks: [payment-net]
+
+  api-gateway:
+    build: ./../services/api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      IDENTITY_SERVICE_URI: http://identity-service:8080
+      CATALOG_SERVICE_URI: http://catalog-service:8080
+      INVENTORY_SERVICE_URI: http://inventory-service:8080
+      ORDER_SERVICE_URI: http://order-service:8080
+      PAYMENT_SERVICE_URI: http://payment-service:8080
+    # networks: [public, identity-net, catalog-net, inventory-net, order-net, payment-net]
+    # depends_on: [identity-service, catalog-service, inventory-service, payment-service]
+    networks: [public, identity-net]
+    depends_on: [identity-service]
+
+networks:
+  public:
+  identity-net:
+    internal: true
+  # catalog-net:
+  #   internal: true
+  # inventory-net:
+  #   internal: true
+  # order-net:
+  #   internal: true
+  # payment-net:
+  #   internal: true
+  identity-db-net: { internal: true }
+volumes:
+  pg-data:

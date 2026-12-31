@@ -1,0 +1,5 @@
+CREATE ROLE identity LOGIN PASSWORD 'identity';
+CREATE SCHEMA identity AUTHORIZATION identity;
+
+CREATE ROLE orders LOGIN PASSWORD 'orders';
+CREATE SCHEMA orders AUTHORIZATION orders;
