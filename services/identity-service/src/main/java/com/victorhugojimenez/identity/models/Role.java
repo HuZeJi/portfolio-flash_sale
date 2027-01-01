@@ -1,3 +1,3 @@
 package com.victorhugojimenez.identity.models;
 
-public enum Role { USER, ADMIN }
+public enum Role { BUYER, ADMIN }
