@@ -33,7 +33,7 @@ public class UserEntity{
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(name = "passwrod_hash", nullable = false)
+    @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
     @Enumerated(EnumType.STRING)
